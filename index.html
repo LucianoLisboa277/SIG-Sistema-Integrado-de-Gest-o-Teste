@@ -39,7 +39,7 @@ body{font-family:'Lato',sans-serif;color:#1f2024;overflow-x:hidden;background:#f
 #help h3{font:700 18px/24px 'Lato';margin-bottom:8px}
 #help p{font:400 16px/22px 'Lato';color:#31312f;margin-bottom:8px}
 /* rodape */
-.fn{position:absolute;left:0;bottom:0;width:1920px;height:260px;background:#1f2024}
+.fn{position:absolute;z-index:4;left:0;bottom:0;width:1920px;height:260px;background:#1f2024}
 .fn .bgimg{position:absolute;inset:0}
 .fn .dots{position:absolute;top:122px;height:0;border-top:2px dotted rgba(255,255,255,.5)}
 .fn .c{position:absolute;top:104px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font:400 13px/34px 'Lato',sans-serif;text-align:center;cursor:pointer;padding:0}
@@ -131,6 +131,14 @@ body{font-family:'Lato',sans-serif;color:#1f2024;overflow-x:hidden;background:#f
 .ab{background:#fff;padding:22px 25px 21px}
 .abt{font:400 16px/22px 'Lato',sans-serif;color:#4b4b47;width:1048px}
 .toast{position:absolute;left:560px;top:1870px;width:800px;padding:18px 24px;background:#1f2024;color:#fff;font:700 18px/26px 'Source Sans Pro',sans-serif;border-radius:6px;text-align:center;z-index:20}
+
+.dlg{position:fixed;inset:0;background:rgba(31,32,36,.55);display:flex;align-items:center;justify-content:center;z-index:100}
+.dlg[hidden]{display:none}
+.dbox{background:#fff;border-radius:8px;padding:32px 40px 28px;width:min(440px,90vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.dbox p{margin:0 0 24px;font:700 20px/28px 'Lato',sans-serif;color:#1f2024}
+.dbt{display:flex;gap:16px;justify-content:center}
+.dbt button{min-width:130px;height:48px;border-radius:5px;border:0;font:700 18px 'Source Sans Pro',sans-serif;cursor:pointer}
+.dno{background:#e6e3e8;color:#1f2024}.dyes{background:#1f2024;color:#f2f2f2}
 </style></head>
 <body>
 <div id="bar"><div class="s" id="nca5bc19f" data-n="tarja copy 2" style="left:0.00px;top:0.00px;width:1920.00px;height:60.00px;background:#ffffff;box-shadow:0px 0px 10px rgba(0,0,0,0.161);"></div>
@@ -922,12 +930,12 @@ function renderFoot(){
       h+='<button class="'+c+'" data-go="'+k+'" aria-label="'+m.title+'" style="left:'+(CX[k]-18)+'px">'+m.lab+'</button>';
     });
     if(mi>0) h+='<button class="pv" data-pv="1">Módulo Anterior</button>';
-    h+='<button class="nx'+(mi>0?' nx2':'')+'" '+(mi>=MODS.length-1?'disabled':'')+' data-nx="1">Próximo Módulo</button>';
+    if(mi<MODS.length-1) h+='<button class="nx'+(mi>0?' nx2':'')+'" data-nx="1">Próximo Módulo</button>';
     h+='<div class="cap">Clique nos itens ou Próximo Módulo para avançar no treinamento.</div>';
     f.innerHTML=h;
     [].forEach.call(f.querySelectorAll('[data-go]'),function(b){b.addEventListener('click',function(){var k=+b.dataset.go; if(k!==mi)goto(k)})});
     var pv=f.querySelector('[data-pv]'); if(pv)pv.addEventListener('click',function(){goto(mi-1)});
-    var nx=f.querySelector('[data-nx]'); nx.addEventListener('click',function(){goto(mi+1)});
+    var nx=f.querySelector('[data-nx]'); if(nx)nx.addEventListener('click',function(){goto(mi+1)});
   });
 }
 /* ---- menu e ajuda ---- */
@@ -1548,10 +1556,15 @@ function initM5(){
   cont.onclick=function(){scrollToY(1477+(accH()-585)-60)};
   var fin=document.createElement('button'); fin.className='hit'; fin.setAttribute('aria-label','Concluir o treinamento');
   fin.style.cssText='left:595px;top:1965px;width:240px;height:67px'; below.appendChild(fin);
-  var toast=document.createElement('div'); toast.className='toast'; toast.hidden=true;
-  toast.textContent='Fim da versão de avaliação do treinamento.';
-  below.appendChild(toast);
-  fin.onclick=function(){toast.hidden=false; setTimeout(function(){toast.hidden=true},6000)};
+  var dlg=document.createElement('div'); dlg.className='dlg'; dlg.hidden=true;
+  dlg.innerHTML='<div class="dbox" role="dialog" aria-modal="true" aria-label="Fechar o treinamento"><p>Deseja fechar o treinamento?</p><div class="dbt"><button class="dno">Cancelar</button><button class="dyes">Fechar</button></div></div>';
+  document.body.appendChild(dlg);
+  var close=function(){dlg.hidden=true};
+  dlg.querySelector('.dno').onclick=close;
+  dlg.querySelector('.dyes').onclick=function(){close(); try{window.close()}catch(e){}};
+  dlg.addEventListener('click',function(e){if(e.target===dlg)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  fin.onclick=function(){dlg.hidden=false; dlg.querySelector('.dyes').focus()};
 }
 initM5();
 var h=parseInt((location.hash||'').replace('#m',''),10);
