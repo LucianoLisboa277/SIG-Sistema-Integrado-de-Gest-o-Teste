@@ -892,6 +892,7 @@ function scale(){
   S=(document.documentElement.clientWidth||window.innerWidth)/1920;
   bar.style.transform='scale('+S+')';
   stage.style.transform='scale('+S+')';
+  if(cur===5&&window.__calc5)window.__calc5();
   var m=document.querySelector('.mod.on'); if(m) stage.style.height=m.offsetHeight+'px';
   document.body.style.height=(m?m.offsetHeight*S:0)+'px';
 }
@@ -1521,28 +1522,34 @@ function initM5(){
   m.appendChild(below);
   var bg=$('n5170339c'); bg.setAttribute('preserveAspectRatio','none');
   var acc=document.createElement('div'); acc.className='acc'; acc.style.top=TOP+'px'; m.appendChild(acc);
-  function relayout(){
-    var dy=acc.offsetHeight-585;
+  function accH(){return acc.offsetHeight||475}
+  function calc(){
+    var dy=accH()-585;
     below.style.transform='translateY('+dy+'px)';
     bg.setAttribute('height',1028.94+dy);
-    m.style.height=(BASEH+dy)+'px'; scale();
+    m.style.height=(BASEH+dy)+'px';
   }
+  window.__calc5=calc;
+  function relayout(){calc(); scale();}
   ITEMS.forEach(function(it,k){
     var d=document.createElement('div'); d.className='ai';
     d.innerHTML='<button class="ah" aria-expanded="false"><span class="at">'+it[0]+'</span><span class="ap"></span></button><div class="ab" hidden><div class="abt">'+it[1]+'</div></div>';
     var h=d.querySelector('.ah'), b=d.querySelector('.ab');
-    h.onclick=function(){var o=b.hidden; b.hidden=!o; d.classList.toggle('open',o); h.setAttribute('aria-expanded',o?'true':'false'); relayout()};
+    h.onclick=function(){var o=b.hidden;
+      [].forEach.call(acc.querySelectorAll('.ai'),function(x){x.classList.remove('open'); x.querySelector('.ab').hidden=true; x.querySelector('.ah').setAttribute('aria-expanded','false')});
+      if(o){b.hidden=false; d.classList.add('open'); h.setAttribute('aria-expanded','true')}
+      relayout()};
     acc.appendChild(d);
   });
   relayout();
   /* Continuar e Concluir */
   var cont=document.createElement('button'); cont.className='hit'; cont.setAttribute('aria-label','Continuar');
   cont.style.cssText='left:865px;top:1340px;width:190px;height:67px'; below.appendChild(cont);
-  cont.onclick=function(){scrollToY(1477+(acc.offsetHeight-585)-60)};
+  cont.onclick=function(){scrollToY(1477+(accH()-585)-60)};
   var fin=document.createElement('button'); fin.className='hit'; fin.setAttribute('aria-label','Concluir o treinamento');
   fin.style.cssText='left:595px;top:1965px;width:240px;height:67px'; below.appendChild(fin);
   var toast=document.createElement('div'); toast.className='toast'; toast.hidden=true;
-  toast.textContent='Fim do curso. A avaliação final fica disponível no LMS, logo após este curso.';
+  toast.textContent='Fim da versão de avaliação do treinamento.';
   below.appendChild(toast);
   fin.onclick=function(){toast.hidden=false; setTimeout(function(){toast.hidden=true},6000)};
 }
