@@ -880,31 +880,43 @@ function initM2(){
   carousel(744,[['n2582412d',973,766],['nfa2009e4',733,744],['n64e66476',494,766],['n74a7ad8d',379,791]],lmw[0]);
   carousel(1786.73,[['nd6b9a9dc',973,1808.73],['nf448bc54',733,1786.73],['n28dd368b',494,1808.73],['nb0fa349f',379,1833.73]],lmw[1]);
   carousel(2829.73,[['n0ab9e40e',973,2851.73],['nb3b9f445',733,2829.73],['naa2ae579',494,2851.73]],lmw[2]);
-  /* quiz de associação */
-  var OPT=['Qualidade · clientes e requisitos','Qualidade · riscos e oportunidades','Qualidade · melhoria contínua','Qualidade · engajamento das pessoas',
-    'Meio Ambiente · prevenção da poluição','Meio Ambiente · uso de recursos','Meio Ambiente · clima e ciclo de vida','Meio Ambiente · cadeia de valor',
-    'Saúde e Segurança · perigos e riscos','Saúde e Segurança · ambiente saudável','Saúde e Segurança · consulta e participação'];
+  /* quiz de associação: política, depois compromisso */
+  var POL=['Qualidade','Meio Ambiente','Saúde e Segurança'];
+  var COM=[['Clientes e requisitos','Riscos e oportunidades','Melhoria contínua','Engajamento das pessoas'],
+           ['Prevenção da poluição','Uso de recursos','Clima e ciclo de vida','Cadeia de valor'],
+           ['Perigos e riscos','Ambiente saudável','Consulta e participação']];
   var R=[
-    {top:4738,lab:'n474fb27c',fb:'nf4cafdd3',ans:7},
-    {top:4883,lab:'nf122c871',fb:'n556678bf',ans:10},
-    {top:5027,lab:'n84e7f335',fb:'ne2cb5e6b',ans:1}
+    {top:4738,rect:'nc1c8f1cc',lab:'n474fb27c',arr:'n764e16e3',fb:'nf4cafdd3',ap:1,ac:3},
+    {top:4883,rect:'n9e0b3ed7',lab:'nf122c871',arr:'n4825dadf',fb:'n556678bf',ap:2,ac:2},
+    {top:5027,rect:'nb25dc410',lab:'n84e7f335',arr:'n0352463b',fb:'ne2cb5e6b',ap:0,ac:1}
   ];
-  var OKC='#2fbf71', NOC='#ff6b6b', BX=1085, BTOP=5208, SH=107;
-  var sel=R.map(function(){return -1}), done=false, openIdx=-1;
+  var OKC='#2fbf71', NOC='#ff6b6b', BTOP=5208, SH=107;
+  var PX=1085,PW=215,CXX=1310,CW=225;
+  var done=false, open=null;
   var list=document.createElement('div'); list.className='ddl w'; list.hidden=true; m.appendChild(list);
   var btnSvg=$('n98397830'), btnTxt=$('na5399b12'), btnSpan=btnTxt.querySelector('.l span');
   var OKI='<svg width="18" height="18" viewBox="0 0 34 34"><path d="M6 18.5l8 8L28.5 9" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       NOI='<svg width="16" height="16" viewBox="0 0 30 30"><path d="M6 6l18 18M24 6L6 24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>';
-  function setLab(r,txt,mode){var sp=$(r.lab).querySelector('.l span'); sp.textContent=txt;
+  function clone(e){var c=e.cloneNode(true);c.removeAttribute('id');m.appendChild(c);return c}
+  function setT(el,txt,mode){var sp=el.querySelector('.l span'); sp.textContent=txt; sp.style.fontSize='16px';
     sp.style.fontWeight=(mode==='ph')?'400':''; sp.style.color=(mode==='ph'||mode==='strike')?'#6b6b69':''; sp.style.textDecoration=(mode==='strike')?'line-through':'';}
   R.forEach(function(r){
-    setLab(r,'Selecione o compromisso','ph'); $(r.fb).classList.add('fbx');
+    r.sp=-1; r.sc=-1;
+    var rect=$(r.rect), lab=$(r.lab), arr=$(r.arr);
+    r.rectP=rect; r.rectC=clone(rect); r.labP=lab; r.labC=clone(lab); r.arrC=arr; r.arrP=clone(arr);
+    rect.style.width=PW+'px'; r.rectC.style.left=CXX+'px'; r.rectC.style.width=CW+'px';
+    lab.style.left=(PX+(PW-41)/2-350)+'px'; r.labC.style.left=(CXX+(CW-41)/2-350)+'px'; m.appendChild(arr);
+    r.arrP.style.left=(PX+PW-41)+'px';
+    setT(r.labP,'Política','ph'); setT(r.labC,'Compromisso','ph');
+    r.arrC.style.display='';
+    $(r.fb).classList.add('fbx');
     r.ring=document.createElement('div'); r.ring.className='ring w fbx'; r.ring.style.top=r.top+'px';
     r.ico=document.createElement('div'); r.ico.className='mk fbx'; r.ico.style.cssText='left:1549px;top:'+(r.top+8)+'px';
     r.cor=document.createElement('div'); r.cor.className='cor d fbx'; r.cor.style.top=(r.top+52)+'px';
     m.appendChild(r.ring); m.appendChild(r.ico); m.appendChild(r.cor);
   });
-  function allSel(){return sel.every(function(v){return v>=0})}
+  function dim(r){r.rectC.style.opacity=r.arrC.style.opacity=r.labC.style.opacity=(r.sp<0&&!done)?'.45':'1'}
+  function allSel(){return R.every(function(r){return r.sp>=0&&r.sc>=0})}
   function refreshBtn(){
     var on=done||allSel();
     [btnSvg,btnTxt].forEach(function(e){e.style.opacity=on?'1':'.4'});
@@ -914,18 +926,18 @@ function initM2(){
     [btnSvg,btnTxt].forEach(function(e){e.style.transition='transform .25s';e.style.transform=on?'translateX('+SH+'px)':''});
     cb.style.transform=on?'translateX('+SH+'px)':''; retry.hidden=!on;
   }
-  function closeList(){list.hidden=true;openIdx=-1}
+  function closeList(){list.hidden=true;open=null}
   btnSpan.textContent='Confirmar';
   var cb=hit(m,865,BTOP,190,67,'Confirmar',function(){
     if(!done){
       done=true; closeList();
       R.forEach(function(r,k){
-        var ok=sel[k]===r.ans;
-        setLab(r,OPT[sel[k]],ok?'':'strike');
+        var okP=r.sp===r.ap, okC=okP&&r.sc===r.ac, ok=okC;
+        setT(r.labP,POL[r.sp],okP?'':'strike'); setT(r.labC,COM[r.sp][r.sc],okC?'':'strike');
         r.ring.style.borderColor=ok?OKC:NOC; r.ico.style.background=ok?OKC:NOC; r.ico.innerHTML=ok?OKI:NOI;
-        r.cor.textContent=ok?'':'Compromisso correto: '+OPT[r.ans];
+        r.cor.textContent=ok?'':'Resposta correta: '+POL[r.ap]+' · '+COM[r.ap][r.ac].toLowerCase();
         [r.ring,r.ico,$(r.fb)].concat(ok?[]:[r.cor]).forEach(function(e){e.classList.add('show')});
-        dd[k].disabled=true; dd[k].style.cursor='default';
+        r.dP.disabled=true; r.dC.disabled=true; r.dP.style.cursor=r.dC.style.cursor='default';
       });
       btnSpan.textContent='Continuar'; shiftBtn(true); refreshBtn();
     } else scrollToY(5308-60);
@@ -934,26 +946,37 @@ function initM2(){
   retry.style.cssText='left:758px;top:'+BTOP+'px'; m.appendChild(retry);
   retry.addEventListener('click',function(){
     done=false; closeList();
-    R.forEach(function(r,k){
-      sel[k]=-1; setLab(r,'Selecione o compromisso','ph');
+    R.forEach(function(r){
+      r.sp=-1; r.sc=-1; setT(r.labP,'Política','ph'); setT(r.labC,'Compromisso','ph'); dim(r);
       [r.ring,r.ico,r.cor,$(r.fb)].forEach(function(e){e.classList.remove('show')});
-      dd[k].disabled=false; dd[k].style.cursor='pointer';
+      r.dP.disabled=false; r.dC.disabled=false; r.dP.style.cursor=r.dC.style.cursor='pointer';
     });
     btnSpan.textContent='Confirmar'; shiftBtn(false); refreshBtn();
     scrollToY(R[0].top-250);
   });
-  var dd=R.map(function(r,k){
-    return hit(m,BX,r.top,450,45,'Selecione o compromisso',function(e){
+  function openList(r,kind,x,w,opts,cur,pick){
+    var key=r.top+kind;
+    if(open===key){closeList();return}
+    open=key; list.innerHTML=''; list.style.top=(r.top+47)+'px'; list.style.left=x+'px'; list.style.width=w+'px';
+    opts.forEach(function(f,j){
+      var o=document.createElement('button'); o.textContent=f; if(cur===j)o.className='on';
+      o.addEventListener('click',function(ev){ev.stopPropagation(); pick(j); closeList(); refreshBtn()});
+      list.appendChild(o);
+    });
+    list.hidden=false;
+  }
+  R.forEach(function(r){
+    dim(r);
+    r.dP=hit(m,PX,r.top,PW,45,'Selecione a política',function(e){
       e.stopPropagation(); if(done)return;
-      if(openIdx===k){closeList();return}
-      openIdx=k; list.innerHTML='';
-      list.style.top=(r.top+47)+'px';
-      OPT.forEach(function(f,j){
-        var o=document.createElement('button'); o.textContent=f; if(sel[k]===j)o.className='on';
-        o.addEventListener('click',function(ev){ev.stopPropagation(); sel[k]=j; setLab(r,f,''); closeList(); refreshBtn()});
-        list.appendChild(o);
+      openList(r,'p',PX,PW,POL,r.sp,function(j){
+        if(r.sp!==j){r.sp=j; r.sc=-1; setT(r.labC,'Compromisso','ph')}
+        setT(r.labP,POL[j],''); dim(r);
       });
-      list.hidden=false;
+    },'dd');
+    r.dC=hit(m,CXX,r.top,CW,45,'Selecione o compromisso',function(e){
+      e.stopPropagation(); if(done||r.sp<0)return;
+      openList(r,'c',CXX,CW,COM[r.sp],r.sc,function(j){r.sc=j; setT(r.labC,COM[r.sp][j],'')});
     },'dd');
   });
   m.addEventListener('click',function(e){if(!list.contains(e.target))closeList()});
