@@ -67,7 +67,8 @@ body{font-family:'Lato',sans-serif;color:#1f2024;overflow-x:hidden;background:#f
 .retry:hover{background:#f3ecfb}
 .retry[hidden]{display:none}
 .cg{position:absolute;left:0;top:0;width:0;height:0}
-.cg.rdy{transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.cg{transform-origin:0 0}
+.cg.rdy{transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .5s}
 .cg.side{cursor:pointer}
 .lmx{position:absolute;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none}
 .ddl.w{left:1085px;width:450px}
@@ -858,23 +859,27 @@ function initM2(){
     hit(m,408,p[1]+1,268,54,'Ver a política completa',function(){openPdf(p[0])},'');
   });
   /* carrosséis de cards */
-  var lms=[].slice.call(m.querySelectorAll('.lm')).map(function(l){var w=document.createElement('div');w.className='lmx';w.appendChild(l);m.appendChild(w);return l});
+  var lmw=[].slice.call(m.querySelectorAll('.lm')).map(function(l){var w=document.createElement('div');w.className='lmx';w.appendChild(l);m.appendChild(w);return w});
+  var K=0.8, CX0=960;
   function carousel(y0,items,lmIdx){
+    var cy=y0+270;
+    lmIdx.style.transformOrigin='0 0'; lmIdx.style.transform='translate('+(0.2*CX0)+'px,'+(0.2*cy)+'px) scale('+K+')';
     var n=items.length,f=0;
     var els=items.map(function(it){return m.querySelector('[data-g="'+it[0]+'"]')});
-    var slots=n===4?[[733,0,4],[494,22,3],[379,47,2],[973,22,1]]:[[733,0,4],[494,22,3],[973,22,1]];
+    var slots=n===4?[[733,0,4,1],[494,22,3,.4],[379,47,2,.2],[973,22,1,.4]]:[[733,0,4,1],[494,22,3,.4],[973,22,1,.4]];
     function role(i){return (i-f+n)%n}
     function render(){els.forEach(function(e,i){var r=role(i),sl=slots[r];
-      e.style.transform='translate('+(sl[0]-items[i][1])+'px,'+(y0+sl[1]-items[i][2])+'px)';
+      e.style.transform='translate('+(0.2*CX0+K*(sl[0]-items[i][1]))+'px,'+(0.2*cy+K*(y0+sl[1]-items[i][2]))+'px) scale('+K+')';
+      e.style.opacity=sl[3];
       e.style.zIndex=sl[2]; e.classList.toggle('side',r!==0)})}
     render();
     requestAnimationFrame(function(){requestAnimationFrame(function(){els.forEach(function(e){e.classList.add('rdy')})})});
     els.forEach(function(e,i){e.addEventListener('click',function(){if(role(i)!==0){f=i;render()}})});
-    hit(m,1020,y0+484,130,46,'Leia mais',function(){f=(f+1)%n;render()},'');
+    hit(m,0.2*CX0+K*1020,0.2*cy+K*(y0+484),K*130,K*46,'Leia mais',function(){f=(f+1)%n;render()},'');
   }
-  carousel(744,[['n2582412d',973,766],['nfa2009e4',733,744],['n64e66476',494,766],['n74a7ad8d',379,791]]);
-  carousel(1786.73,[['nd6b9a9dc',973,1808.73],['nf448bc54',733,1786.73],['n28dd368b',494,1808.73],['nb0fa349f',379,1833.73]]);
-  carousel(2829.73,[['n0ab9e40e',973,2851.73],['nb3b9f445',733,2829.73],['naa2ae579',494,2851.73]]);
+  carousel(744,[['n2582412d',973,766],['nfa2009e4',733,744],['n64e66476',494,766],['n74a7ad8d',379,791]],lmw[0]);
+  carousel(1786.73,[['nd6b9a9dc',973,1808.73],['nf448bc54',733,1786.73],['n28dd368b',494,1808.73],['nb0fa349f',379,1833.73]],lmw[1]);
+  carousel(2829.73,[['n0ab9e40e',973,2851.73],['nb3b9f445',733,2829.73],['naa2ae579',494,2851.73]],lmw[2]);
   /* quiz de associação */
   var OPT=['Qualidade · clientes e requisitos','Qualidade · riscos e oportunidades','Qualidade · melhoria contínua','Qualidade · engajamento das pessoas',
     'Meio Ambiente · prevenção da poluição','Meio Ambiente · uso de recursos','Meio Ambiente · clima e ciclo de vida','Meio Ambiente · cadeia de valor',
