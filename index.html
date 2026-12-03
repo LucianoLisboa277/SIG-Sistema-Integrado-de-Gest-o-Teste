@@ -96,6 +96,14 @@ body{font-family:'Lato',sans-serif;color:#1f2024;overflow-x:hidden;background:#f
 .chal .cbtn{display:block;margin-top:41px;margin-left:865px;width:190px;height:67px;border:0;border-radius:5px;background:#1f2024;color:#f2f2f2;font:700 22px/30px 'Source Sans Pro',sans-serif;cursor:pointer;box-shadow:0 3px 5px rgba(0,0,0,.16)}
 .chal .cbtn:hover{background:#34363c}
 .chal .cbtn[hidden],.chal .cons[hidden],.chal .retry[hidden]{display:none}
+
+.chal>.ch{margin-left:0;width:1920px}
+.chal>.ch>*{margin-left:735px;width:754px}
+.chal>.ch+.ch{margin-top:56px;padding-top:56px;border-top:1px dotted #bdb9c4;margin-left:735px;width:754px}
+.chal>.ch+.ch>*{margin-left:0}
+.chal>.ch .rtn{margin-left:735px}
+.chal>.ch+.ch .rtn{margin-left:0}
+.chal .cbtn{margin-top:56px}
 </style></head>
 <body>
 <div id="bar"><div class="s" id="nca5bc19f" data-n="tarja copy 2" style="left:0.00px;top:0.00px;width:1920.00px;height:60.00px;background:#ffffff;box-shadow:0px 0px 10px rgba(0,0,0,0.161);"></div>
@@ -1159,53 +1167,57 @@ function initM3(){
   function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   function radio(txt,on){var d=document.createElement('button'); d.className='rdo'; d.innerHTML='<span class="rd"></span><span class="rt">'+esc(txt)+'</span>'; d.onclick=on; return d}
   function startArea(a){
-    cur=a; ci=0; chal.hidden=false; chalHead.forEach(function(e){e.style.display=''});
+    cur=a; chal.hidden=false; chalHead.forEach(function(e){e.style.display=''});
     sty($('n81c2ab04')).textContent=AREAS[a];
     render(); relayout();
     scrollToY(1796-60);
   }
   function render(){
-    var q=D.filter(function(x){return x.area===AREAS[cur]})[ci], pc=PC[q.kind];
+    var qs=D.filter(function(x){return x.area===AREAS[cur]});
     chal.innerHTML='';
-    var sit=document.createElement('div'); sit.className='sit'; sit.textContent=q.sit; chal.appendChild(sit);
-    var h=document.createElement('div'); h.className='qh'; h.textContent='O que você faz?'; chal.appendChild(h);
-    var list=document.createElement('div'); chal.appendChild(list);
-    var cons=document.createElement('div'); cons.className='cons'; cons.hidden=true; chal.appendChild(cons);
-    var retry=document.createElement('button'); retry.className='retry rtn'; retry.textContent='Tentar de novo'; retry.hidden=true; chal.appendChild(retry);
-    var pbox=document.createElement('div'); pbox.hidden=true; pbox.className='pbox'; chal.appendChild(pbox);
-    var btn=document.createElement('button'); btn.className='cbtn'; btn.hidden=true; btn.textContent=(ci<2)?'Continuar':'Continuar'; chal.appendChild(btn);
-    var rows=[], locked=false;
-    q.opts.forEach(function(o,i){
-      var r=radio(P(o),function(){
-        if(locked)return; locked=true;
-        r.classList.add('sel');
-        var ok=(i===q.adq);
-        cons.innerHTML='<b>'+(ok?'Resposta certa -':'Resposta inadequada -')+'</b> '+esc(q.cons[i]); cons.hidden=false;
-        if(ok){ r.classList.add('ok'); pbox.hidden=false; buildPath(); }
-        else { retry.hidden=false; }
-        relayout();
-      });
-      rows.push(r); list.appendChild(r);
-    });
-    retry.onclick=function(){ locked=false; rows.forEach(function(r){r.classList.remove('sel')}); cons.hidden=true; retry.hidden=true; relayout(); };
-    function buildPath(){
-      var qh=document.createElement('div'); qh.className='qh'; qh.textContent=q.q; pbox.appendChild(qh);
-      var pl=document.createElement('div'); pbox.appendChild(pl);
-      var fb=document.createElement('div'); fb.className='cons'; fb.hidden=true; pbox.appendChild(fb);
-      var pl2=false, prow=[];
-      q.popts.forEach(function(o,j){
+    var finished=0;
+    var btn=document.createElement('button'); btn.className='cbtn'; btn.hidden=true; btn.textContent='Continuar';
+    btn.onclick=function(){done[cur]=true; refreshOthers(); relayout(); scrollToY(2699+dy-60)};
+    qs.forEach(function(q,qi){
+      var pc=PC[q.kind], box=document.createElement('div'); box.className='ch'; chal.appendChild(box);
+      var sit=document.createElement('div'); sit.className='sit'; sit.textContent=q.sit.replace(/^Situação hipotética\.\s*/,''); box.appendChild(sit);
+      var h=document.createElement('div'); h.className='qh'; h.textContent='O que você faz?'; box.appendChild(h);
+      var list=document.createElement('div'); box.appendChild(list);
+      var cons=document.createElement('div'); cons.className='cons'; cons.hidden=true; box.appendChild(cons);
+      var retry=document.createElement('button'); retry.className='retry rtn'; retry.textContent='Tentar de novo'; retry.hidden=true; box.appendChild(retry);
+      var pbox=document.createElement('div'); pbox.hidden=true; pbox.className='pbox'; box.appendChild(pbox);
+      var rows=[], locked=false;
+      q.opts.forEach(function(o,i){
         var r=radio(P(o),function(){
-          if(pl2)return; pl2=true; r.classList.add('sel');
-          prow[pc].classList.add('ok');
-          fb.innerHTML='<b>Feedback -</b> '+esc(q.fb); fb.hidden=false; btn.hidden=false; relayout();
+          if(locked)return; locked=true;
+          r.classList.add('sel');
+          var ok=(i===q.adq);
+          cons.innerHTML='<b>'+(ok?'Resposta certa -':'Resposta inadequada -')+'</b> '+esc(q.cons[i]); cons.hidden=false;
+          if(ok){ r.classList.add('ok'); pbox.hidden=false; buildPath(); }
+          else { retry.hidden=false; }
+          relayout();
         });
-        prow.push(r); pl.appendChild(r);
+        rows.push(r); list.appendChild(r);
       });
-    }
-    btn.onclick=function(){
-      if(ci<2){ci++; render(); relayout(); scrollToY(1796-60)}
-      else{ done[cur]=true; refreshOthers(); relayout(); scrollToY(2699+dy-60)}
-    };
+      retry.onclick=function(){ locked=false; rows.forEach(function(r){r.classList.remove('sel')}); cons.hidden=true; retry.hidden=true; relayout(); };
+      function buildPath(){
+        var qh=document.createElement('div'); qh.className='qh'; qh.textContent=q.q; pbox.appendChild(qh);
+        var pl=document.createElement('div'); pbox.appendChild(pl);
+        var fb=document.createElement('div'); fb.className='cons'; fb.hidden=true; pbox.appendChild(fb);
+        var pl2=false, prow=[];
+        q.popts.forEach(function(o,j){
+          var r=radio(P(o),function(){
+            if(pl2)return; pl2=true; r.classList.add('sel');
+            prow[pc].classList.add('ok');
+            fb.innerHTML='<b>Feedback -</b> '+esc(q.fb); fb.hidden=false;
+            finished++; if(finished===qs.length) btn.hidden=false;
+            relayout();
+          });
+          prow.push(r); pl.appendChild(r);
+        });
+      }
+    });
+    chal.appendChild(btn);
     chal.hidden=false;
   }
   chal.hidden=true; chalHead.forEach(function(e){e.style.display='none'}); relayout();
